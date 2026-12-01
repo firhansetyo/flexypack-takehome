@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16
+    container_name: takehome_pg
+    environment:
+      POSTGRES_USER: analyst
+      POSTGRES_PASSWORD: analyst
+      POSTGRES_DB: takehome
+    ports:
+      - "5433:5432"   # host port 5433 so it does not clash with a local Postgres
+    volumes:
+      - ./init:/docker-entrypoint-initdb.d:ro
+      - ./data:/data:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U analyst -d takehome"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
